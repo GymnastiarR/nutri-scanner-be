@@ -2,148 +2,108 @@ import type { NextFunction, Request, Response } from "express";
 import AuthValidation from "../validations/AuthValidation";
 import { db } from "../db";
 import type { ZodIssue } from "zod";
-import { usersTable } from "../models/user";
+import { usersTable } from "../schemas/user";
 import { sign, verify } from "jsonwebtoken";
 import { eq } from "drizzle-orm";
 import { Role } from "../middlewares/authorization";
+import type { AuthUseCase } from "../usecases/AuthUseCase";
 
 export type AccessTokenPayload = {
-    id: string;
-    email: string;
-    role: Role;
+  id: string;
+  email: string;
+  role: Role;
 };
 
 export default class AuthController {
-    public static async login(
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ): Promise<void> {
-        try {
-            const { email, password } = AuthValidation.login.parse(req.body);
-            const user = await db.query.usersTable.findFirst({
-                where: (user, { eq }) => eq(user.email, email),
-            });
+  constructor(private authUseCase: AuthUseCase) {}
 
-            if (!user) {
-                throw new Error("Email or password is incorrect");
-            }
+  public async login(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const { email, password } = AuthValidation.login.parse(req.body);
 
-            const isPasswordMatch = await Bun.password.verify(
-                password,
-                user.password
-            );
+      const accessToken = await this.authUseCase.login(email, password);
 
-            if (!isPasswordMatch) {
-                throw new Error("Email or password is incorrect");
-            }
-
-            const accessToken = sign(
-                {
-                    id: user.id,
-                    email: user.email,
-                    role: Role.USER,
-                },
-                process.env.ACCESS_TOKEN_SECRET!,
-                { expiresIn: "1h" }
-            );
-
-            const refreshToken = sign(
-                {
-                    id: user.id,
-                    email: user.email,
-                },
-                process.env.REFRESH_TOKEN_SECRET!,
-                { expiresIn: "7d" }
-            );
-
-            await db
-                .update(usersTable)
-                .set({
-                    refreshToken,
-                })
-                .where(eq(usersTable.email, email));
-
-            res.json({
-                message: "Login success",
-                data: {
-                    accessToken,
-                    refreshToken,
-                },
-            });
-        } catch (error) {
-            next(error);
-        }
+      res.json({
+        message: "Login success",
+        data: {
+          accessToken,
+        },
+      });
+    } catch (error) {
+      next(error);
     }
+  }
 
-    static async register(req: Request, res: Response, next: NextFunction) {
-        try {
-            const { name, email, age, password } =
-                AuthValidation.register.parse(req.body);
+  static async logout(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.id;
 
-            const user = await db.query.usersTable.findFirst({
-                where: (user, { eq }) => eq(user.email, email),
-            });
+      if (!userId) {
+        throw new Error("User id not found");
+      }
 
-            const zodErrors: ZodIssue[] = [];
+      await db
+        .update(usersTable)
+        .set({
+          refreshToken: null,
+        })
+        .where(eq(usersTable.id, userId));
 
-            if (user) {
-                zodErrors.push({
-                    code: "custom",
-                    message: "Email already taken",
-                    path: ["email"],
-                });
-            }
-
-            if (zodErrors.length > 0) {
-                throw zodErrors;
-            }
-
-            const hashedPassword = await Bun.password.hash(password);
-
-            await db.insert(usersTable).values({
-                name,
-                email,
-                password: hashedPassword,
-                age,
-            });
-
-            res.json({ message: "Register success" });
-        } catch (error) {
-            next(error);
-        }
+      res.json({ message: "Logout success" });
+    } catch (error) {
+      next(error);
     }
+  }
 
-    async refreshToken(req: Request, res: Response, next: NextFunction) {
-        try {
-            const { refreshToken } = req.body;
+  async register(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { name, email, password } = AuthValidation.register.parse(req.body);
 
-            const payload = verify(
-                refreshToken,
-                process.env.REFRESH_TOKEN_SECRET!
-            ) as { id: string; email: string };
+      // await this.authUseCase.register(name, email, password);
+      await this.authUseCase.register(name, email, password);
 
-            const user = await db.query.usersTable.findFirst({
-                where: (user, { eq }) => eq(user.id, payload.id),
-            });
-
-            if (!user || user.refreshToken !== refreshToken) {
-                throw new Error("Invalid refresh token");
-            }
-
-            const accessToken = sign(
-                {
-                    id: user.id,
-                    email: user.email,
-                    role: Role.USER,
-                },
-                process.env.ACCESS_TOKEN_SECRET!,
-                { expiresIn: "1m" }
-            );
-
-            res.json({ accessToken });
-        } catch (error) {
-            next(error);
-        }
+      res.json({ message: "Register success" });
+    } catch (error) {
+      next(error);
     }
+  }
+
+  // static async refreshToken(req: Request, res: Response, next: NextFunction) {
+  //   try {
+  //     const { refreshToken } = req.body;
+
+  //     console.log(refreshToken);
+
+  //     const payload = verify(
+  //       refreshToken,
+  //       process.env.REFRESH_TOKEN_SECRET!
+  //     ) as { id: string; email: string };
+
+  //     const user = await db.query.usersTable.findFirst({
+  //       where: (user, { eq }) => eq(user.id, payload.id),
+  //     });
+
+  //     if (!user || user.refreshToken !== refreshToken) {
+  //       throw new Error("Invalid refresh token");
+  //     }
+
+  //     const accessToken = sign(
+  //       {
+  //         id: user.id,
+  //         email: user.email,
+  //         role: Role.USER,
+  //       },
+  //       process.env.ACCESS_TOKEN_SECRET!,
+  //       { expiresIn: "1m" }
+  //     );
+
+  //     res.json({ accessToken });
+  //   } catch (error) {
+  //     next(error);
+  //   }
+  // }
 }

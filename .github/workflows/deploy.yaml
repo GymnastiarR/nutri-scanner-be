@@ -1,0 +1,32 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  update-dev-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update development server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.PRODUCTION_HOST }}
+          username: ${{ secrets.PRODUCTION_USERNAME }}
+          password: ${{ secrets.PRIVATE_KEY_PRODUCTION }}
+          port: 22
+          script: |
+            cd ~/apps/nutri-scanner-be
+            git checkout master
+            git pull
+            git status
+            export BUN_INSTALL="$HOME/.bun" 
+            export PATH="$BUN_INSTALL/bin:$PATH"
+            source ~/.bun/bin/bun.sh
+            export NVM_DIR=~/.nvm
+            source ~/.nvm/nvm.sh
+            bun install
+            bunx drizzle-kit push --force
+            bun build ./src/index.ts --outdir ./dist --target bun
+            pm2 restart backend
