@@ -8,6 +8,7 @@ import cors from "cors";
 import { ZodError } from "zod";
 import { JsonWebTokenError } from "jsonwebtoken";
 import CustomError from "./commons/CustomError";
+import { Logger } from "./services/Logger";
 
 const app = express();
 app.use(cors());
@@ -30,6 +31,7 @@ app.use(
         issues: err.issues,
       });
     } else if (err instanceof CustomError) {
+      Logger.logUnknownError(err.message);
       res.status(err.statusCode).json({
         code: err.data.code,
         message: err.data.message,
@@ -40,6 +42,7 @@ app.use(
         message: err.message,
       });
     } else {
+      Logger.logUnknownError(err.message);
       res.status(500).json({
         code: "internal_server_error",
         message: "Internal Server Error",
