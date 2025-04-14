@@ -28,6 +28,7 @@ jobs:
             export NVM_DIR=~/.nvm
             source ~/.nvm/nvm.sh
             bun install
+            bun ./src/commons/scripts/resetdb.ts
             bunx drizzle-kit push --force
             bun build ./src/index.ts --outdir ./dist --target bun
             pm2 restart backend
