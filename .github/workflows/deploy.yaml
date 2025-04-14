@@ -12,9 +12,9 @@ jobs:
       - name: Update development server
         uses: appleboy/ssh-action@master
         with:
-          host: ${{ secrets.PRODUCTION_HOST }}
-          username: ${{ secrets.PRODUCTION_USERNAME }}
-          password: ${{ secrets.PRIVATE_KEY_PRODUCTION }}
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          password: ${{ secrets.PRIVATE_KEY }}
           port: 22
           script: |
             cd ~/apps/nutri-scanner-be
