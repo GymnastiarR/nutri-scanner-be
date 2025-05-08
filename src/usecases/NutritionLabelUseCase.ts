@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 
 export class NutritionLabelUseCase {
   static target =
-    "https://gymnastiarramadhan.us-east-1.aws.modelbit.com/v1/scanner_v01/30";
+    "https://gymnastiarramadhan.us-east-1.aws.modelbit.com/v1/nutri_scanner/latest";
 
   constructor(private nutritionLabelRepository: NutritionLabelRepository) {}
 
