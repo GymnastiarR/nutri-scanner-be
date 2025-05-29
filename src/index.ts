@@ -9,6 +9,8 @@ import { ZodError } from "zod";
 import { JsonWebTokenError } from "jsonwebtoken";
 import CustomError from "./commons/CustomError";
 import { Logger } from "./services/Logger";
+import fs, { statSync } from "fs";
+import path from "path";
 
 const app = express();
 app.use(cors());
@@ -21,6 +23,29 @@ app.get("/", (req, res) => {
 });
 
 app.use(router);
+
+app.get("/test/onnx/nano/best.onnx", (req, res) => {
+  const filePath = path.resolve("./src/best.onnx");
+  const stat = statSync(filePath);
+  res.sendFile(filePath, {
+    headers: {
+      "Content-Length": stat.size.toLocaleString(),
+      "Content-Type": "application/octet-stream",
+      "Content-Disposition": 'attachment; filename="best.onnx"',
+    },
+  });
+});
+
+app.use(
+  express.static("public", {
+    setHeaders: (res, filePath) => {
+      const stat = fs.statSync(filePath);
+      res.setHeader("Content-Length", stat.size);
+      res.setHeader("Content-Type", "application/octet-stream");
+    },
+  })
+);
+
 app.use(
   (err: ErrnoException, req: Request, res: Response, next: NextFunction) => {
     console.log(err);
