@@ -24,8 +24,8 @@ app.get("/", (req, res) => {
 
 app.use(router);
 
-app.get("/test/onnx/nano/best.onnx", (req, res) => {
-  const filePath = path.resolve("./src/best.onnx");
+app.get("/test/onnx/nano/test", (req, res) => {
+  const filePath = path.resolve("./src/best_s.ort");
   const stat = statSync(filePath);
   res.sendFile(filePath, {
     headers: {
