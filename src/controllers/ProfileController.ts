@@ -23,7 +23,12 @@ export default class ProfileController {
       const user = await this.profileUseCase.get(id);
 
       res.status(200).json({
-        data: user,
+        status: "success",
+        data: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+        },
       });
     } catch (error) {
       next(error);

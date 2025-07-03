@@ -1,4 +1,7 @@
 import { sign, verify } from "jsonwebtoken";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 type TPayload = {
   id: string;

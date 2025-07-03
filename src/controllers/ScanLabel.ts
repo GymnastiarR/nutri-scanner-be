@@ -11,18 +11,7 @@ export default class NutritionLabelController {
     try {
       const { image } = ScanLabelValidation.scan.parse(req.body);
 
-      // fs.writeFile("./test.txt", image, (err) => {
-      //   if (err) {
-      //     console.error(err);
-      //   } else {
-      //     console.log("success");
-      //     // file written successfully
-      //   }
-      // });
-
       const nutritionLabel = await this.nutritionLabelUseCase.scan(image);
-
-      console.log(nutritionLabel);
 
       res.status(200).json({
         data: nutritionLabel,
@@ -100,8 +89,9 @@ export default class NutritionLabelController {
 
       await this.nutritionLabelUseCase.saveMany(nutritionLabels);
 
-      res.status(200).json({
-        message: "Food labels created",
+    res.status(201).json({
+        status: "success",
+        message: "Scan result saved successfully",
       });
     } catch (error) {
       next(error);

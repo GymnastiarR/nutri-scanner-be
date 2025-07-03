@@ -63,47 +63,11 @@ export default class AuthController {
     try {
       const { name, email, password } = AuthValidation.register.parse(req.body);
 
-      // await this.authUseCase.register(name, email, password);
       await this.authUseCase.register(name, email, password);
 
-      res.json({ message: "Register success" });
+      res.json({ status: "success", message: "Register success" });
     } catch (error) {
       next(error);
     }
   }
-
-  // static async refreshToken(req: Request, res: Response, next: NextFunction) {
-  //   try {
-  //     const { refreshToken } = req.body;
-
-  //     console.log(refreshToken);
-
-  //     const payload = verify(
-  //       refreshToken,
-  //       process.env.REFRESH_TOKEN_SECRET!
-  //     ) as { id: string; email: string };
-
-  //     const user = await db.query.usersTable.findFirst({
-  //       where: (user, { eq }) => eq(user.id, payload.id),
-  //     });
-
-  //     if (!user || user.refreshToken !== refreshToken) {
-  //       throw new Error("Invalid refresh token");
-  //     }
-
-  //     const accessToken = sign(
-  //       {
-  //         id: user.id,
-  //         email: user.email,
-  //         role: Role.USER,
-  //       },
-  //       process.env.ACCESS_TOKEN_SECRET!,
-  //       { expiresIn: "1m" }
-  //     );
-
-  //     res.json({ accessToken });
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // }
 }

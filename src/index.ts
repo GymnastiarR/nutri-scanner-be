@@ -24,8 +24,8 @@ app.get("/", (req, res) => {
 
 app.use(router);
 
-app.get("/test/onnx/nano/test", (req, res) => {
-  const filePath = path.resolve("./src/best_s.ort");
+app.get("/model/nutri-scanner", (req, res) => {
+  const filePath = path.resolve("./src/best_s.onnx");
   const stat = statSync(filePath);
   res.sendFile(filePath, {
     headers: {

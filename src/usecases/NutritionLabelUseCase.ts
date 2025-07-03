@@ -2,10 +2,12 @@ import axios from "axios";
 import { NutritionLabelModel } from "../models/NutritionLabelModel";
 import type { NutritionLabelRepository } from "../repositories/NutritionLabelRepository";
 import { v4 as uuidv4 } from "uuid";
+import {config} from "dotenv";
+
+config();
 
 export class NutritionLabelUseCase {
-  static target =
-    "https://gymnastiarramadhan.us-east-1.aws.modelbit.com/v1/nutri_scanner/latest";
+  static target = process.env.WORKFLOW_API || "https://gymnastiarramadhan.us-east-1.aws.modelbit.com/v1/nutri_scanner/latest";
 
   constructor(private nutritionLabelRepository: NutritionLabelRepository) {}
 
